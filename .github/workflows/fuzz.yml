@@ -4,14 +4,23 @@ on:
   push:
     branches: [master]
     paths:
-      - common/scanner.h
       - xml/src/scanner.c
       - dtd/src/scanner.c
+      - common/*.h
+      - common/*.js
+      - xml/grammar.js
+      - dtd/grammar.js
+      - .github/workflows/fuzz.yml
   pull_request:
     paths:
-      - common/scanner.h
       - xml/src/scanner.c
       - dtd/src/scanner.c
+      - common/*.h
+      - common/*.js
+      - xml/grammar.js
+      - dtd/grammar.js
+      - .github/workflows/fuzz.yml
+  workflow_dispatch:
 
 concurrency:
   group: ${{github.workflow}}-${{github.ref}}
