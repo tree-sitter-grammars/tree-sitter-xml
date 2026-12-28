@@ -3,19 +3,9 @@ name: CI
 on:
   push:
     branches: [master]
-    paths:
-      - "common/*"
-      - "*/grammar.js"
-      - "*/src/**"
-      - "bindings/**"
-      - "binding.gyp"
   pull_request:
-    paths:
-      - "common/*"
-      - "*/grammar.js"
-      - "*/src/**"
-      - "bindings/**"
-      - "binding.gyp"
+    branches: [master]
+  workflow_dispatch:
 
 concurrency:
   group: ${{github.workflow}}-${{github.ref}}
@@ -31,23 +21,22 @@ jobs:
         os: [ubuntu-latest, windows-latest, macos-latest]
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up tree-sitter
         uses: tree-sitter/setup-action/cli@v2
       - name: Clone examples
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: examples/lemminx
           repository: eclipse/lemminx
           sparse-checkout: org.eclipse.lemminx/src/test/resources
           ref: d1e719c88a8b3c1a0debf437c3b5758d7eb22422
       - name: Run tests
-        uses: tree-sitter/parser-test-action@v2
+        uses: tree-sitter/parser-test-action@v3
         with:
-          generate: false
           test-rust: ${{runner.os == 'Linux'}}
       - name: Parse examples
-        uses: tree-sitter/parse-action@v4
+        uses: tree-sitter/parse-action@v5
         continue-on-error: ${{runner.os == 'Windows'}}
         with:
           files: |-
@@ -63,3 +52,24 @@ jobs:
             examples/lemminx/org.eclipse.lemminx/src/test/resources/xsd/foo-invalid-syntax.xsd
             examples/lemminx/org.eclipse.lemminx/src/test/resources/xsd/foo-ns-invalid-syntax.xsd
             examples/lemminx/org.eclipse.lemminx/src/test/resources/dtd/foo-invalid.dtd
+
+  query:
+    name: Validate queries
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up repository
+        uses: actions/checkout@v7
+
+      - name: Set up tree-sitter
+        uses: tree-sitter/setup-action/cli@v2
+
+      - name: Build parsers
+        run: |-
+          tree-sitter build xml -o xml.so
+          tree-sitter build dtd -o dtd.so
+
+      - name: Set up ts_query_ls
+        run: curl -fL https://github.com/ribru17/ts_query_ls/releases/latest/download/ts_query_ls-x86_64-unknown-linux-gnu.tar.gz | tar -xz
+
+      - name: Check queries
+        run: ./ts_query_ls check -f queries/
