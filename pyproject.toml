@@ -27,7 +27,7 @@ Homepage = "https://github.com/tree-sitter-grammars/tree-sitter-xml"
 Sponsor = "https://github.com/sponsors/ObserverOfTime"
 
 [project.optional-dependencies]
-core = ["tree-sitter~=0.22"]
+core = ["tree-sitter~=0.24"]
 
 [tool.cibuildwheel]
 build = "cp39-*"
