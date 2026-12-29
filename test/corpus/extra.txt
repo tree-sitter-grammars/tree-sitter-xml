@@ -121,3 +121,46 @@ XML Stylesheet
       (CharData))
     (ETag
       (Name))))
+
+================================================================================
+Processing instructions on the same line and across lines
+
+:language(xml)
+================================================================================
+
+<?pi first? second?><root><?inner line
+continues??><child/><?end no-newline?></root>
+
+--------------------------------------------------------------------------------
+
+(document
+  (prolog
+    (PI
+      (PITarget)))
+  root: (element
+    (STag
+      (Name))
+    (content
+      (PI
+        (PITarget))
+      (element
+        (EmptyElemTag
+          (Name)))
+      (PI
+        (PITarget)))
+    (ETag
+      (Name))))
+
+================================================================================
+Processing instruction at the end of a DTD without a newline
+
+:language(dtd)
+================================================================================
+
+<?pi first??>
+
+--------------------------------------------------------------------------------
+
+(extSubset
+  (PI
+    (PITarget)))
